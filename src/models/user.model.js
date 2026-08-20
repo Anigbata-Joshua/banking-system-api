@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
         phone: { type: String, trim: true },
         isActive: { type: Boolean, default: true, },
         kycStatus: { type: String, enum: ['pending', 'verified', 'rejected'], default: 'pending', },
+        kycRejectionReason: { type: String, default: null },
         kycDocuments: [{ type: String, },],
         refreshTokenHash: { type: String, },
     }, {timestamps: true}

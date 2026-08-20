@@ -38,6 +38,7 @@ export const validate = (schema) => (req, res, next) => {
 
 const amountSchema = z.union([z.string(), z.number()])
     .transform((val) => val.toString())
+
     .refine((val) => {
         const num = parseFloat(val);
         return !isNaN(num) && num > 0;
@@ -69,8 +70,6 @@ export const registerSchema = z.object({
         email: z.string().email('Invalid email address').toLowerCase().trim(),
         password: z.string().min(6, 'Password must be at least 6 characters long'),
         phone: z.string().optional(),
-        // These three are required (not optional) and address must be the nested
-        // object shape, matching what the Customer model actually requires.
         dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date of birth must be YYYY-MM-DD'),
         address: z.object({
             street: z.string().min(1, 'Street is required'),
@@ -161,7 +160,13 @@ export const issueCardSchema = z.object({
         cardType: z.enum(['debit', 'credit'], {
             errorMap: () => ({ message: "Card type must be 'debit' or 'credit'" }),
         }),
-        pin: z.string().regex(/^\d{4}$/, 'PIN must be exactly 4 digits'), // Card PINs are exactly 4 digits
+        // Card PINs are exactly 4 digits) directly and crashed with an unhandled 500 instead of a
+        pin: z.string().regex(/^\d{4}$/, 'PIN must be exactly 4 digits'),
+    }),
+});
 
+export const rejectKYCSchema = z.object({
+    body: z.object({
+        reason: z.string().min(1, 'A reason is required when rejecting KYC documents').trim(),
     }),
 });
